@@ -2,8 +2,6 @@
 *{box-sizing:border-box}body{margin:0;background:#101820;color:white;font:18px system-ui,sans-serif}button,input{font:inherit}button{cursor:pointer;border:0;border-radius:14px;padding:14px 20px;background:#344554;color:white}button:focus-visible{outline:3px solid #8bd5ff}#stage{position:fixed;inset:0;display:grid;place-items:center;background:#000}#stage img{width:100%;height:100%;object-fit:contain;position:absolute;inset:0;animation:fade .45s ease}@keyframes fade{from{opacity:0}to{opacity:1}}#secret{position:fixed;right:0;top:0;width:72px;height:72px;z-index:5;background:transparent;padding:0}#controls{position:fixed;bottom:0;left:0;right:0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));background:linear-gradient(transparent,#000c);text-align:center;z-index:3}#caption{font-size:clamp(20px,4vw,36px);overflow-wrap:anywhere;text-shadow:0 2px 5px black}#count{font-size:14px;margin:6px}#buttons{display:flex;justify-content:center;gap:12px}#buttons button{min-width:64px;font-size:26px;background:#303030dd}#empty{max-width:440px;padding:32px;text-align:center;line-height:1.6}#admin{position:fixed;inset:0;z-index:10;background:#f3f6f9;color:#203040;overflow:auto;padding:calc(20px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom))}#admin>div{max-width:800px;margin:auto}#admin button{background:#246b8e}#admin .delete{background:#a33d3d}#list article{display:flex;gap:12px;align-items:center;background:white;padding:12px;border-radius:14px;margin:12px 0;flex-wrap:wrap}article img{width:80px;height:80px;object-fit:cover;border-radius:8px}article input{flex:1;min-width:120px;padding:12px;border:1px solid #aab8c3;border-radius:8px}#status{min-height:1.5em}#close{width:100%;margin-top:16px} [hidden]{display:none!important}
 </style><link rel="stylesheet" href="vh-theme.css"><link rel="stylesheet" href="../vh-faelles/vh-header.css"><script src="../vh-faelles/vh-header.js"></script><style>.vh-connected #secret,.vh-connected #empty>h1{display:none!important}.vh-connected #sharedHeader{position:fixed;top:0;left:0;right:0;z-index:5}.vh-connected #stage{top:var(--vh-actual-header,136px)}
 #sharedHeader{width:100%;min-width:0}#sharedHeader .vh-shared-header h1{padding:0;min-height:0;white-space:normal}#sharedHeader .vh-shared-header button{min-width:0;box-shadow:none}#sharedHeader .vh-shared-header{padding-top:max(8px,env(safe-area-inset-top))}
-
-/* Landskab: billedet får hele højden, og betjeningen ligger til højre. */
 @media (orientation:landscape) {
   :root{--photo-side:clamp(124px,20vw,220px);--photo-header:56px}
   body{background:#101820}
@@ -28,4 +26,70 @@
   #buttons{grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}
   #buttons button{font-size:18px;padding:4px 0}
 }
-</style><script>if(window.VHHeader)document.documentElement.classList.add("vh-connected");</script></head><body><div id="sharedHeader"></div><script>(function(){if(!window.VHHeader)return;try{const embedded=window.parent!==window;const h=VHHeader.mount(document.getElementById('sharedHeader'),{title:'Billeder',logoUrl:'../vh-faelles/vh-logo.png',onAdmin:()=>{const b=document.getElementById('secret');if(b){b.click();b.click();b.click();}},onBack:embedded?()=>window.parent.postMessage({type:'VH_BACK'},location.origin):undefined});const measure=()=>document.documentElement.style.setProperty('--vh-actual-header',h.element.offsetHeight+'px');measure();if(window.ResizeObserver)new ResizeObserver(measure).observe(h.element);if(embedded)window.parent.postMessage({type:'VH_HEADER_READY'},location.origin);}catch(e){document.documentElement.classList.remove('vh-connected');document.getElementById('sharedHeader').replaceChildren();}})();</script><main id="stage"><div id="empty"><h1>Billeder</h1><p>Velkommen til din digitale billedramme.</p><p>Tryk tre gange hurtigt i øverste højre hjørne for at åbne administration og tilføje billeder.</p></div></main><button type="button" class="vh-logo" id="secret" aria-label="Administration: tre tryk"><img src="vh-logo.png" alt="VH"></button><section id="controls" hidden><div id="caption"></div><div id="count"></div><div id="buttons"><button id="prev" aria-label="Forrige billede">◀</button><button id="pause" aria-label="Pause">⏸</button><button id="next" aria-label="Næste billede">▶</button></div></section><section id="admin" hidden><div><h1>Administration</h1><p>Tilføj et eller flere billeder fra filmrullen. Skriv en titel ud for hvert billede. Titler gemmes automatisk.</p><button id="add">＋ Tilføj billeder</button><input id="picker" type="file" accept="image/*" multiple hidden><p id="status" role="status"></p><div id="list"></div><button id="close">Afslut administration</button><p><small>Version 1.2.3 · Billeder gemmes på denne enhed.</small></p></div></section><script src="app.js"></script></body></html>
+</style><script>if(window.VHHeader)document.documentElement.classList.add("vh-connected");</script><style>
+.vh-color-editor{margin:12px 0;color:#203040}
+.vh-color-label{font-weight:700;margin-bottom:8px}
+.vh-color-choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.vh-color-editor .vh-color-choice{box-sizing:border-box;position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;min-width:0;min-height:76px;margin:0;padding:7px 3px;border:2px solid #c6d0d6;border-radius:12px;background:#fff;color:#203040;font:600 15px/1.2 system-ui,sans-serif;text-align:center;cursor:pointer}
+.vh-color-choice[aria-pressed=true],.vh-color-choice[data-selected=true]{border:3px solid #21834e;padding:6px 2px;box-shadow:0 0 0 1px #21834e}
+.vh-color-swatch{display:block;width:90%;height:28px;border:1px solid #aeb8bf;border-radius:6px}
+.vh-color-white{background:#fff}.vh-color-black{background:#000}.vh-color-custom{background:linear-gradient(90deg,#f36c6c,#f4d15d,#58c783,#54a5d9,#9675dc,#ea87b0)}
+.vh-color-editor input[type=color]{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;opacity:0;cursor:pointer}
+.vh-color-choice:focus-within,.vh-color-choice:focus-visible{outline:3px solid #2469a8;outline-offset:2px}
+.vh-color-editor .vh-color-reset{margin:7px 0 0;padding:6px 4px;min-height:38px;border:0;background:transparent;color:#2469a8;font:600 14px system-ui,sans-serif;text-decoration:underline}
+.vh-color-editor .vh-color-current{display:flex;align-items:center;gap:8px;margin:8px 0 0;font:14px system-ui,sans-serif}
+.vh-color-current .vh-preview{width:24px;height:24px;border:1px solid #aeb8bf;border-radius:5px}
+
+#admin .vh-view-settings{padding:10px 12px;margin:12px 0;border:1px solid #c6d0d6;border-radius:12px;background:#f5f7f9;color:#203040}
+#admin .vh-view-settings summary{font:700 18px system-ui,sans-serif;cursor:pointer;padding:7px 0}
+#admin .vh-view-settings label.vh-direction-label{display:block;margin:10px 0 4px;padding:0;font:600 16px system-ui,sans-serif}
+#admin .vh-view-settings select{width:100%;min-height:44px;background:white;color:#203040;border:1px solid #aeb8bf;border-radius:8px;padding:8px;font:inherit}
+#admin .vh-view-hint{font:14px/1.4 system-ui,sans-serif;color:#526778;margin:5px 0 10px}
+#admin .vh-color-editor .vh-color-choice{font:600 15px/1.2 system-ui,sans-serif;padding:7px 3px;margin:0;line-height:1.2}
+#admin .vh-color-editor .vh-color-choice[aria-pressed=true],#admin .vh-color-editor .vh-color-choice[data-selected=true]{padding:6px 2px}
+#admin .vh-color-editor .vh-color-reset{padding:6px 4px;margin:7px 0 0;font:600 14px system-ui,sans-serif;background:transparent;color:#2469a8}
+
+/* Fælles Læs op-knap – samme layout i alle VH-apps. */
+.vh-read-footer{box-sizing:border-box;display:flex;justify-content:center;align-items:center;min-width:0;max-width:none;padding:8px max(12px,env(safe-area-inset-right,0px)) max(8px,env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));margin:0}
+#photoRead.vh-read-button{box-sizing:border-box;display:block;width:100%;max-width:1000px;min-width:0;min-height:56px;margin:0;padding:8px 4px;border:2px solid #8bd5a6;border-radius:14px;background:linear-gradient(180deg,#287a53,#18563a);color:#fff;font:700 clamp(18px,2.8vw,26px)/1.15 system-ui,sans-serif;text-align:center;cursor:pointer;overflow-wrap:anywhere;box-shadow:none}
+#photoRead.vh-read-button[aria-pressed=true]{color:#071e11;background:linear-gradient(180deg,#3bdb86,#138647);animation:channelPulse 1.8s ease-in-out infinite}
+#photoRead.vh-read-button:focus-visible{outline:3px solid #78bdf1;outline-offset:2px}
+@media(prefers-reduced-motion:reduce){#photoRead.vh-read-button[aria-pressed=true]{animation:none}}
+
+
+@keyframes channelPulse{
+ 0%,100%{box-shadow:0 0 0 2px #8cf0ad,0 0 8px #2ee57b55}
+ 50%{box-shadow:0 0 0 4px #b6fbc9,0 0 22px 4px #2ee57baa}
+}
+
+#stage{background:var(--vh-view-bg,#000);color:var(--vh-view-fg,#fff)}
+#controls{display:flex;flex-direction:column;align-items:stretch;gap:0;padding:0;background:#101820;max-height:45dvh;overflow:hidden}
+:root[data-vh-custom-background="true"] #controls{background:var(--vh-view-bg);color:var(--vh-view-fg)}
+#caption{text-shadow:none}
+#photoControlScroll{min-height:0;overflow:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:4px;padding:8px 12px 0}
+#photoSpeechNotice{font-size:14px;line-height:1.3;margin:4px 0}
+#count{color:inherit}
+#buttons button{min-width:0;flex:0 1 80px}
+#vhReadFooter{flex-shrink:0}
+#admin .vh-view-settings #viewColorInput{padding:0}
+#admin .vh-view-settings .vh-color-choice{background:#fff;color:#203040}
+#admin .vh-view-settings .vh-color-reset{background:transparent;color:#2469a8}
+@media (orientation:portrait){
+ #stage,.vh-connected #stage{bottom:var(--photo-controls-height,0px)}
+}
+@media (orientation:landscape){
+ #controls{max-height:none;gap:0;padding:0}
+ #photoControlScroll{flex:1;gap:6px;padding:8px 6px 0}
+ #vhReadFooter{padding:8px 6px max(8px,env(safe-area-inset-bottom))}
+}
+@media(prefers-reduced-motion:reduce){#stage img{animation:none}}
+
+</style></head><body><div id="sharedHeader"></div><script>(function(){if(!window.VHHeader)return;try{const embedded=window.parent!==window;const h=VHHeader.mount(document.getElementById('sharedHeader'),{title:'Billeder',logoUrl:'../vh-faelles/vh-logo.png',onAdmin:()=>{const b=document.getElementById('secret');if(b){b.click();b.click();b.click();}},onBack:embedded?()=>window.parent.postMessage({type:'VH_BACK'},location.origin):undefined});const measure=()=>document.documentElement.style.setProperty('--vh-actual-header',h.element.offsetHeight+'px');measure();if(window.ResizeObserver)new ResizeObserver(measure).observe(h.element);if(embedded)window.parent.postMessage({type:'VH_HEADER_READY'},location.origin);}catch(e){document.documentElement.classList.remove('vh-connected');document.getElementById('sharedHeader').replaceChildren();}})();</script><main id="stage"><div id="empty"><h1>Billeder</h1><p>Velkommen til din digitale billedramme.</p><p>Tryk tre gange hurtigt i øverste højre hjørne for at åbne administration og tilføje billeder.</p></div></main><button type="button" class="vh-logo" id="secret" aria-label="Administration: tre tryk"><img src="vh-logo.png" alt="VH"></button><section id="controls" hidden><div id="photoControlScroll"><div id="caption"></div><div id="count"></div><div id="buttons"><button id="prev" aria-label="Forrige billede">◀</button><button id="pause" aria-label="Pause">⏸</button><button id="next" aria-label="Næste billede">▶</button></div><div id="photoSpeechNotice" role="status" hidden></div></div><footer class="vh-read-footer" id="vhReadFooter"><button class="vh-read-button" id="photoRead" type="button" aria-pressed="false">🔊 Læs op</button></footer></section><section id="admin" hidden><div><h1>Administration</h1><details class="vh-view-settings" id="vhViewDetails"><summary>Visningsindstillinger</summary>
+<label class="vh-direction-label" for="vhViewDirection">Skærmretning</label>
+<select id="vhViewDirection"><option value="default">Standard (enhedsafhængig)</option><option value="portrait">Lodret</option><option value="landscape">Vandret</option></select>
+<p class="vh-view-hint" id="vhViewHint">Skærmretningen synkroniseres med Vores Hverdag.</p>
+<div class="vh-color-editor" id="viewColor"><div class="vh-color-label">Baggrundsfarve</div><div class="vh-color-choices" role="group" aria-label="Baggrundsfarve">
+<button type="button" class="vh-color-choice" data-color="#ffffff" aria-pressed="false"><span class="vh-color-swatch vh-color-white"></span>Hvid</button>
+<button type="button" class="vh-color-choice" data-color="#000000" aria-pressed="false"><span class="vh-color-swatch vh-color-black"></span>Sort</button>
+<label class="vh-color-choice vh-palette"><span class="vh-color-swatch vh-color-custom"></span>Vælg farve<input type="color" id="viewColorInput" aria-label="Vælg en valgfri baggrundsfarve"></label>
+</div><div class="vh-color-current"><span class="vh-preview"></span><span class="vh-current-text"></span></div><button type="button" class="vh-color-reset">Gendan standardbaggrund</button></div></details><p>Tilføj et eller flere billeder fra filmrullen. Skriv en titel ud for hvert billede. Titler gemmes automatisk. Skriv fx Peter - Søn, så læses titlen som “Peter er din søn”, når oplæsning er slået til.</p><button id="add">＋ Tilføj billeder</button><input id="picker" type="file" accept="image/*" multiple hidden><p id="status" role="status"></p><div id="list"></div><button id="close">Gem og afslut administration</button><p><small>Version 1.2.4 · Billeder gemmes på denne enhed.</small></p></div></section><script src="app.js"></script></body></html>
